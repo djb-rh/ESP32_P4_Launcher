@@ -35,7 +35,8 @@
 
 static const char *TAG = "lx_update";
 
-#define MANIFEST_URL  "https://github.com/giltal/ESP32_P4_Launcher/releases/latest/download/latest.json"
+/* Console build: the launcher comes from our own releases (upstream's has no Tab5 gamepad driver) */
+#define MANIFEST_URL  "https://github.com/djb-rh/ESP32_P4_Launcher/releases/latest/download/latest.json"
 #define URL_OVERRIDE  "/sd/update/ota_url.txt"
 #define TMP_FILE      "/sd/update/launcher.tmp"
 #define MANIFEST_MAX  4096

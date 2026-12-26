@@ -553,6 +553,9 @@ static void h_shot(uint16_t seq, const uint8_t *p, uint32_t len)
     }
 }
 
+/* Boards without one */
+__attribute__((weak)) size_t bsp_buttons_diag(char *buf, size_t cap, int mode) { (void)mode; return (size_t)snprintf(buf, cap, "no pad report on this board\n"); }
+
 static void h_input(uint16_t seq, const uint8_t *p, uint32_t len)
 {
     if (len >= sizeof(dl_input_pad_t) && p[0] == DL_INPUT_PAD) {
@@ -578,6 +581,9 @@ static void h_input(uint16_t seq, const uint8_t *p, uint32_t len)
                 : p[2] == 1 ? lx_input_force(p[1], (int16_t)(v < -32768 ? -32768 : v > 32767 ? 32767 : v))
                 : lx_input_spring(p[1], v);
         reply_str(DL_INPUT, seq, ok ? "ok" : "no force feedback");
+    } else if (len >= 1 && p[0] == 0x70) {          /* the board pad's own report (text); a second byte of 1 starts the counts afresh, 2 puts a mark in the trace */
+        size_t n = bsp_buttons_diag(s_tx, DL_MAX_PAYLOAD, len >= 2 ? p[1] : 0);
+        reply(DL_INPUT, seq, s_tx, n);
     } else if (len >= 1 && p[0] == DL_INPUT_STATE) {
         jbuf_t j = { .buf = s_tx, .cap = DL_MAX_PAYLOAD };
         char desc[128];

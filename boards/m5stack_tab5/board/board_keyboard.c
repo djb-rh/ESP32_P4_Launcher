@@ -29,15 +29,18 @@ static const char *TAG = "bsp_keyboard";
 #define KBD_CHECK_MS      3000
 
 static i2c_master_bus_handle_t s_bus;
+static bool s_bus_tried;
 static i2c_master_dev_handle_t s_dev;
 static bool s_present;
 static int64_t s_next_probe, s_next_check;
 static tab5kbd_t s_kbd;
 
-/* The EXT socket's I2C bus (G0/G1): made once and kept, as the keyboard can be clipped on at any time. */
-static i2c_master_bus_handle_t ext_bus(void)
+/* The EXT socket's I2C bus (G0/G1): made once and kept, as the keyboard can be clipped on at any time. The rev B
+ * gamepad (board_buttons.c) is on it too. One try: a bus that could not be made is not asked for on every poll. */
+i2c_master_bus_handle_t board_ext_bus(void)
 {
-    if (s_bus) return s_bus;
+    if (s_bus || s_bus_tried) return s_bus;
+    s_bus_tried = true;
     i2c_master_bus_config_t cfg = {
         .i2c_port = KBD_I2C_PORT, .sda_io_num = KBD_I2C_SDA, .scl_io_num = KBD_I2C_SCL,
         .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7,
@@ -84,7 +87,7 @@ int bsp_keyboard_read(bool *present, uint8_t *mods, uint8_t keys[6])
 {
     tab5kbd_report_t r;
     if (tab5kbd_take(&s_kbd, &r)) goto give;            /* reports from the last read go out first, in order */
-    i2c_master_bus_handle_t bus = ext_bus();
+    i2c_master_bus_handle_t bus = board_ext_bus();
     if (bus) {
         int64_t now = esp_timer_get_time() / 1000;
         if (!s_present) {

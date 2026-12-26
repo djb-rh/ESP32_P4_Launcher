@@ -28,6 +28,7 @@ extern "C" {
 #define BSP_CAP_RTC       (1u << 8)
 #define BSP_CAP_KEYBOARD  (1u << 9)   /* a keyboard of the board's own may come and go: poll bsp_keyboard_read */
 #define BSP_CAP_CHARGE    (1u << 10)  /* the board can turn its battery's charging on and off: bsp_set_charge */
+#define BSP_CAP_PAD_OWN_PLAYER (1u << 11) /* with BSP_CAP_GPIO_PAD: the board's pad is player 1's own, USB pads start at player 2 */
 
 typedef struct {
     const char *id;            /* "guition_p4_43"                       */
@@ -100,6 +101,7 @@ void      bsp_audio_volume(int percent);          /* 0 = mute                   
  * Buttons on the board (or an add-on found at init), decoded into the
  * standard gamepad layout: the same bits as PAPP_BTN_* in papp_abi.h.
  * bsp_buttons_init sets BSP_CAP_GPIO_PAD / BSP_CAP_PADDLE for what it finds
+ * (and BSP_CAP_PAD_OWN_PLAYER where a USB pad is a second player's, not another way to hold the first)
  * and returns ESP_ERR_NOT_FOUND if there is nothing. Reads are cheap enough
  * to poll every few ms from a task (not from an ISR). */
 #define BSP_BTN_A        (1u << 0)

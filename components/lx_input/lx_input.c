@@ -72,6 +72,7 @@ static papp_input_event_t s_queue[QUEUE_LEN];
 static uint32_t s_q_head, s_q_tail;
 static bool s_board;                        /* board buttons merge into player 1 */
 static uint32_t s_board_buttons;
+static bool s_board_own;                 /* the board's pad keeps player 1 to itself */
 static int s_paddle = -1;
 static SemaphoreHandle_t s_out_lock;        /* held while a source's output function runs */
 static TaskHandle_t s_out_task;
@@ -241,14 +242,15 @@ int lx_input_pad_attach_kind(const char *name, uint16_t vid, uint16_t pid, int k
     const char *from = map_load(name, vid, pid, map);
     bool has_map = from != NULL;
     LOCK();
-    int player = 0;                                             /* the only pad: player 1, whoever */
-    for (int i = 0; i < PAPP_MAX_PLAYERS; i++)                  /* held the slots before (one-player */
+    const int first = s_board_own ? 1 : 0;                      /* player 1 may be the board's own pad */
+    int player = first;                                         /* the only pad: the first slot open to it, */
+    for (int i = first; i < PAPP_MAX_PLAYERS; i++)              /* whoever held the slots before (one-player */
         if (s_pads[i].attached) player = -1;                    /* games read player 1 only) */
-    for (int i = 0; i < PAPP_MAX_PLAYERS && player < 0; i++)    /* back to its own slot */
+    for (int i = first; i < PAPP_MAX_PLAYERS && player < 0; i++)    /* back to its own slot */
         if (!s_pads[i].attached && s_pads[i].last_vid == vid && s_pads[i].last_pid == pid) player = i;
-    for (int i = 0; i < PAPP_MAX_PLAYERS && player < 0; i++)    /* else a slot nobody left */
+    for (int i = first; i < PAPP_MAX_PLAYERS && player < 0; i++)    /* else a slot nobody left */
         if (!s_pads[i].attached && !s_pads[i].last_vid) player = i;
-    for (int i = 0; i < PAPP_MAX_PLAYERS && player < 0; i++)
+    for (int i = first; i < PAPP_MAX_PLAYERS && player < 0; i++)
         if (!s_pads[i].attached) player = i;
     if (player >= 0) {
         pad_t *p = &s_pads[player];
@@ -942,10 +944,12 @@ static void board_start(void)
     if (caps & BSP_CAP_GPIO_PAD) {
         LOCK();
         s_board = true;
+        s_board_own = caps & BSP_CAP_PAD_OWN_PLAYER;
         push_event(PAPP_EV_DEVICE_ADDED, 0, 0, 0);
         UNLOCK();
     }
-    ESP_LOGI(TAG, "board input:%s%s%s", caps & BSP_CAP_GPIO_PAD ? " GPIO pad (P1)" : "",
+    ESP_LOGI(TAG, "board input:%s%s%s%s", caps & BSP_CAP_GPIO_PAD ? " GPIO pad (P1)" : "",
+             (caps & BSP_CAP_GPIO_PAD) && (caps & BSP_CAP_PAD_OWN_PLAYER) ? ", USB pads from P2" : "",
              caps & BSP_CAP_PADDLE ? " paddle" : "", caps & BSP_CAP_KEYBOARD ? " keyboard (when attached)" : "");
     xTaskCreatePinnedToCore(board_task, "lx_btn", 4096, NULL, 6, NULL, 0);   /* the keyboard's I2C and its log want more than 3 KB */
 }

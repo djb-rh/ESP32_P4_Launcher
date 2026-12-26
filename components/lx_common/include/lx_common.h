@@ -4,7 +4,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define LX_LAUNCHER_VERSION  "0.38.0"
+/* Console bridge build (djb-rh/ESP32_P4_Launcher, branch tab5-console-bridge): upstream 0.38.0, which still fits
+ * the old 3 MB slots and moves the board to the 6.5 MB ones, with the Tab5 gamepad driver and our update address.
+ * Only a step on the way to the console build proper (branch tab5-console). */
+#define LX_LAUNCHER_VERSION  "0.38.0-c1"
 #define LX_ABI_STRING        "2.0-preview"
 
 #ifdef __cplusplus
