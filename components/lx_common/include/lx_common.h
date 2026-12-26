@@ -6,7 +6,10 @@
 #include <stdlib.h>
 #include "sdkconfig.h"
 
-#define LX_LAUNCHER_VERSION  "0.53.0"
+/* Console build (djb-rh/ESP32_P4_Launcher, branch tab5-console): upstream's version, then "-c" and our own build
+ * number on it. Settings -> Update compares the "-cN" too (lx_version_newer), so a second console build on the
+ * same upstream version still counts as newer. */
+#define LX_LAUNCHER_VERSION  "0.53.0-c1"
 #define LX_ABI_STRING        "2.0-preview"
 
 /* The PSRAM (L2) cache line: 64 bytes, or 128 with CONFIG_CACHE_L2_CACHE_LINE_128B. esp_cache_msync()

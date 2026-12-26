@@ -45,8 +45,10 @@
 
 static const char *TAG = "lx_update";
 
-#define MANIFEST_URL  "https://github.com/giltal/ESP32_P4_Launcher/releases/latest/download/latest.json"
-#define MANIFEST2_URL "https://github.com/giltal/ESP32_P4_Launcher/releases/latest/download/latest2.json"
+/* Console build: the launcher comes from our own releases (it carries the Tab5 gamepad driver, which upstream's
+ * does not); the Store's apps still come from upstream (lx_appstore.c) */
+#define MANIFEST_URL  "https://github.com/djb-rh/ESP32_P4_Launcher/releases/latest/download/latest.json"
+#define MANIFEST2_URL "https://github.com/djb-rh/ESP32_P4_Launcher/releases/latest/download/latest2.json"
 #define URL_OVERRIDE  "update/ota_url.txt"     /* these on the SD card, else a USB drive */
 #define TMP_FILE      "update/launcher.tmp"
 /* Launchers up to 0.38 read only 4096 bytes: a longer latest.json is cut and reads as "not valid"

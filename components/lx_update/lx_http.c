@@ -164,12 +164,22 @@ void lx_http_url(char *url, size_t len, const char *override_file, const char *d
     if (!url[0]) snprintf(url, len, "%s", def);
 }
 
+/* "1.2.3" and, on a console build, "1.2.3-c4": the three numbers first, then the console build number
+ * (none = 0, so a console build counts as newer than the upstream version it is made from) */
+static void version_parts(const char *s, int v[4])
+{
+    v[0] = v[1] = v[2] = v[3] = 0;
+    sscanf(s, "%d.%d.%d", &v[0], &v[1], &v[2]);
+    const char *c = strstr(s, "-c");
+    if (c) v[3] = atoi(c + 2);
+}
+
 bool lx_version_newer(const char *a, const char *b)
 {
-    int x[3] = { 0 }, y[3] = { 0 };
-    sscanf(a, "%d.%d.%d", &x[0], &x[1], &x[2]);
-    sscanf(b, "%d.%d.%d", &y[0], &y[1], &y[2]);
-    for (int i = 0; i < 3; i++)
+    int x[4], y[4];
+    version_parts(a, x);
+    version_parts(b, y);
+    for (int i = 0; i < 4; i++)
         if (x[i] != y[i]) return x[i] > y[i];
     return false;
 }
